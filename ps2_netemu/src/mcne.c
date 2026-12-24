@@ -73,6 +73,7 @@ typedef long (*fn4)(u64, u64, u64, u64);
 #define M_ITEM(i)          (0xC + 4 * (i))
 #define MENU_MAX           21                    /* room in the model (up to +0x60) */
 #define ID_CTRL_SETTINGS   6
+#define ID_PATCH           0x40                  /* ids from here: the patches' entries */
 #define ID_DBG1            0x13                  /* last two items, drawn with the */
 #define ID_DBG2            0x14                  /* debug flag only (count - 2) */
 #define ID_FIRST           0x40                  /* ours: 0x40..0x5F (mcnestart.S) */
@@ -225,6 +226,9 @@ void nvm_enter(u64 ctrl, u64 state)
 			;
 		for (at = 0; at < n && U32(m, M_ITEM(at)) != ID_CTRL_SETTINGS; at++)
 			;
+		while (at && at < n && U32(m, M_ITEM(at - 1)) >= ID_PATCH &&
+		       U32(m, M_ITEM(at - 1)) < ID_ASSIGN)
+			at--;            /* patch entries: higher id first (netemu_chain) */
 		if (i == n && at < n) {
 			for (i = n; i > at; i--)
 				U32(m, M_ITEM(i)) = U32(m, M_ITEM(i - 1));

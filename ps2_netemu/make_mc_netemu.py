@@ -6,11 +6,11 @@ the old file on the console, upload, read back and compare.
   python make_mc_netemu.py --ps3 192.168.1.50 --remove   # take the patch out again
 
 The emulator on the PS3 is patched as it is: the original one, or one that
-already carries PS3-Dualsense's PS2 patch (which then keeps working).
-Install PS3-Dualsense's patch first (its installer starts again from its
-own copy of the original emulator, which removes this patch), then this
-one, then PS3-Headset-Output's. To update this patch while the headset
-patch is installed, remove the headset patch first and add it again after.
+already carries the other PS2 emulator patches (PS3-Dualsense,
+PS3-Headset-Output), which keep working. The order does not matter
+(netemu_chain.py): each of them can be installed, updated or removed at any
+time. Older versions of the others (PS3-Dualsense up to v3.1.9,
+PS3-Headset-Output v1.0.0) still need the old order, see README.txt.
 
 Needs webMAN MOD on the PS3 (FTP server and /dev_blind). scetool and the PS3
 keys cannot be shipped with this project: on Windows, without --scetool, they
@@ -116,8 +116,8 @@ def build(exe, src_self, out_self, work, remove):
             mc_netemu_patch.remove(e)
             print('Assign Slots patch removed')
         else:
-            chained = mc_netemu_patch.install(e, open(mc_netemu_patch.MCNE, 'rb').read())
-            print('Assign Slots patch added (%s)' % ('on top of another patch' if chained else 'original emulator'))
+            others = mc_netemu_patch.install(e, open(mc_netemu_patch.MCNE, 'rb').read())
+            print('Assign Slots patch added (%s)' % ('kept: ' + ', '.join(others) if others else 'no other menu patch'))
     except mc_netemu_patch.PatchError as err:
         fail('%s, nothing changed' % err)
     patched = os.path.join(work, 'out.elf')

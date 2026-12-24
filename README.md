@@ -22,7 +22,7 @@ entry uses them. This project adds the entry. Works with any controller.
 
 ## What works
 
-| | |
+| Feature | Status |
 |---|---|
 | "Assign Slots" in the PS menu of every PS2 game (internal memory cards) | Yes |
 | Slot 1 / slot 2: shows the card in it | Yes ("Slot 1: NAME") |
@@ -90,13 +90,23 @@ If the PS3 has no `boot_plugins.txt` at all, create one with just that line.
    verified on the PS3`.
 5. Restart the PS3 (for the plugin), start a PS2 game, press the PS button.
 
-**With other PS2 emulator patches:** install
-[PS3-Dualsense](https://github.com/MrPrinceYL/PS3-Dualsense)'s patch first
-(its installer starts from the original emulator and removes the others),
-then this one, then
-[PS3-Headset-Output](https://github.com/MrPrinceYL/PS3-Headset-Output)'s.
-To update this patch while the headset patch is installed, remove the
-headset patch first and add it again afterwards. Details:
+**Together with the other PS2 emulator patches:** the three PS2 emulator
+patches, [PS3-Dualsense](https://github.com/MrPrinceYL/PS3-Dualsense)
+(DualSense), [PS3-PS2NetEMU-MCSlots](https://github.com/MrPrinceYL/PS3-PS2NetEMU-MCSlots)
+("Assign Slots") and [PS3-Headset-Output](https://github.com/MrPrinceYL/PS3-Headset-Output)
+(headset), work in any combination and in any order. Each installer keeps
+the other patches, and each patch can be updated or removed on its own. The
+PS menu always shows "Headset Volume", "Assign Slots", "Controller Settings".
+This needs PS3-Dualsense v3.1.10, PS3-PS2NetEMU-MCSlots v1.1.0 and
+PS3-Headset-Output v1.1.0 or newer. With older versions:
+
+| Installed | What to do |
+|---|---|
+| PS3-Dualsense v3.1.9 | its installer removes the other two patches: update it, or run their installers again after it |
+| PS3-Dualsense v3.1.8 or older | contains its own "Assign Slots": the other installers refuse, update PS3-Dualsense first |
+| PS3-PS2NetEMU-MCSlots or PS3-Headset-Output v1.0.0 | keeps working; just update it |
+
+`remove_mc_netemu.bat` takes exactly this patch out again. Details:
 [`ps2_netemu/README.txt`](ps2_netemu/README.txt).
 
 > [!NOTE]

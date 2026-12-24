@@ -33,8 +33,7 @@ with (PS3-Dualsense, PS3-Headset-Output). Add every new pitfall.
 7. With PS3-Headset-Output: "Headset Volume" above "Assign Slots", both work.
 8. With PS3-Dualsense: DualSense in the PS2 game (BT, PS button, battery,
    rumble) unchanged.
-9. Install and `--remove` offline give back the previous ELF byte for byte
-   (original, DualSense-patched, with and without the headset patch above).
+9. Offline: the chain test of "Shared PS2 emulator chain" below.
 
 ## 3. Shared state in the PS2 emulator (4.84 CEX ps2_netemu)
 
@@ -52,6 +51,67 @@ with (PS3-Dualsense, PS3-Headset-Output). Add every new pitfall.
 | `0x5ED58` bl FUN_85684 (USB driver registration) | PS3-Headset-Output |
 | `/dev_hdd0/tmp/mcslots.bin` | plugin writes (XMB), `mcne.c vmc_read` reads (slot chosen) |
 
+## Shared PS2 emulator chain (netemu_chain.py)
+
+Three projects patch the same PS2 emulator: PS3-Dualsense (controllers),
+PS3-PS2NetEMU-MCSlots ("Assign Slots"), PS3-Headset-Output (headset). Since
+PS3-Dualsense v3.1.10, MC Slots v1.1.0 and Headset v1.1.0 they can be
+installed, updated and removed in any order. This section is the same in
+all three projects' PITFALLS.md: change it in all three together.
+
+- `ps2_netemu/netemu_chain.py` is byte-identical in all three repos
+  (`CHAIN_VERSION`). Change it only in all three at once and release all
+  three. Each project is also updated on its own, so a new version must keep
+  working with the others' released versions: never change header layout 1
+  (magic, +0x08 text thunk, +0x10 text "b", +0x18 driver thunk, +0x20 own
+  OPDs, +0x38 next OPDs), the link spaces, the hooked sites or the id ranges.
+  A real change needs a new layout number that older code refuses cleanly
+  (it then says "a patch this does not know").
+- Owners. Zero tail of the text segment `0x2900AC..0x2FF940` (nothing refers
+  to it; PS3-Dualsense uses none of it):
+
+  | Project | Space | .bss pointer | Menu ids | Other hooks |
+  |---|---|---|---|---|
+  | PS3-PS2NetEMU-MCSlots | `0x2E0000..0x2F0000` | `0x31753F0` | `0x40..0x5F` | none |
+  | PS3-Headset-Output | `0x2F0000..0x2FF940` | `0x31753F8` | `0x60..0x6B` | `0x5ED58` (driver) |
+  | PS3-Dualsense | none in the tail | `0x3175400..0x3175478` (nex) | none | its own sites, never the ones above |
+
+  A new link takes a free 64 KiB in `0x2A0000..0x2E0000`, a free .bss word,
+  a free id range from `0x40` up, its own magic `XXNE` and an entry in
+  `NAMES`. Shared hooks: menu vtable `0x949A78` +0x10/+0x30/+0x38 and the
+  item text call `0x270CE4`.
+- Chain: the hooks point to the top link, each link's +0x38 OPDs and its
+  text "b" to the next one, the last to the emulator. A new or updated link
+  goes on top. Removing or updating a link in the middle rewrites the link
+  above it (its +0x38 OPDs and text "b"): allowed, because the installers
+  change the file before it is signed. Nothing is written at run time.
+- Menu order does not depend on the chain: each link inserts its entry
+  directly before "Controller Settings" (`ID_CTRL_SETTINGS` 6), after any
+  patch entry (id from `0x40`) with a higher id. So: "Headset Volume",
+  "Assign Slots", "Controller Settings". The v1.0.0 links insert right
+  before "Controller Settings" (order = chain order, top first).
+- PS3-Dualsense's installer builds from its backup of the original emulator
+  and then takes the links over from the emulator on the PS3
+  (`transplant`: their spaces and the hook words, after checking the whole
+  chain); its `--restore` takes out only its own patch. A chain it cannot
+  check (PS3-Dualsense v3.1.8's own "Assign Slots", OPDs at `0x290Cxx`) is
+  dropped with a note. The other installers refuse that emulator.
+- Versions on a PS3 that do not match:
+
+  | Installed | Behaviour |
+  |---|---|
+  | PS3-Dualsense v3.1.9 | its installer builds from the original and drops MC Slots and Headset: install them again afterwards, or update it |
+  | PS3-Dualsense v3.1.8 or older | has its own "Assign Slots" (patch M): the MC Slots and Headset installers refuse until it is updated |
+  | MC Slots or Headset v1.0.0 | same header: the new installers keep, update and remove them at any position. Their own old installers only work while they are on top (installed last), and the menu order is the chain order until both are v1.1.0 |
+
+- Offline test before every release that touches this (decrypted original
+  `E:\PS3-Dualsense\re\netemu\ps2_netemu.elf`, never committed): all 6
+  install orders, removal of each link at every position back to
+  byte-identical, update in the middle equal to a fresh install on top,
+  PS3-Dualsense reinstall and `--restore` keeping the links, v1.0.0 blobs in
+  the chain, the old v3.1.8 patch refused; then one signed run of the three
+  installers in a new order (`--in/--out`, PS3-Dualsense `--live`).
+
 ## 4. Known behaviour and past findings
 
 - The emulator has no directory listing: the plugin must write the list in
@@ -66,11 +126,8 @@ with (PS3-Dualsense, PS3-Headset-Output). Add every new pitfall.
   basic_plugins' game_plugin entry (`FindPlugin("game_plugin")` fails in the
   idle XMB).
 - PS2 Classics (`.VME`, `NE_MCCFG_PP +0x2660`): no entry.
-- Chain order: the patch installed last is on top. Removing a patch that is
-  not on top is refused (its saved "previous" values would be stale); the
-  user removes the one above first. PS3-Dualsense's installer always starts
-  from the original emulator and wipes both other patches.
-- Entry order in the menu follows the chain: the top patch inserts first,
-  each inserts before "Controller Settings". With the headset patch on top:
+- Up to v1.0.0 the chain order was fixed (the patch installed last on top,
+  only that one removable, the menu in chain order; PS3-Dualsense's
+  installer wiped the others). Since v1.1.0: any order, fixed menu order
   "Headset Volume", "Assign Slots", "Controller Settings" (as on the user's
-  console since 2026-12-24).
+  console since 2026-12-24), see "Shared PS2 emulator chain".

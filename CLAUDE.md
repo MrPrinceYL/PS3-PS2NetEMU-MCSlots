@@ -37,8 +37,12 @@ of what each project uses in the emulator, past findings.
 - Emulator `/dev_blind/ps2emu/ps2_netemu.self` (webMAN `/dev_blind?1`).
   Backup before the last run of our installer:
   `/dev_hdd0/plugins/ps2_netemu_before_mcslots.self`.
-- Install order on the console: PS3-Dualsense patch, then this, then
-  PS3-Headset-Output.
+- The three PS2 emulator patches (PS3-Dualsense, PS3-PS2NetEMU-MCSlots,
+  PS3-Headset-Output) share `ps2_netemu/netemu_chain.py`, byte-identical in
+  all three repos: install, update and remove in any order. Change it only
+  in all three together and keep every project working with the others'
+  released versions (version table and rules: PITFALLS, "Shared PS2 emulator
+  chain", the same section in all three; update it in all three).
 - Deploy: back up, upload, read back, compare byte for byte; retries and a
   timeout per command (FTP is flaky).
 - Recovery: FAT32 USB stick with an empty `boot_plugins.txt`, boot, fix over FTP.
