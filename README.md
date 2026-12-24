@@ -31,7 +31,7 @@ entry uses them. This project adds the entry. Works with any controller.
 | A card being written | The swap waits: press again a second later |
 | Swap kept after the game | No: it lasts until the game ends, the XMB keeps its own assignment |
 | PS2 Classics (`.VME` cards) | No entry (their cards are not internal ones) |
-| Together with PS3-Dualsense and PS3-Headset-Output | Yes, all three patch the emulator side by side |
+| Together with PS3-Dualsense and PS3-Headset-Output | Yes, in any order of installation; each one can be updated or removed on its own |
 
 ---
 
