@@ -40,7 +40,8 @@ with (PS3-Dualsense, PS3-Headset-Output). Add every new pitfall.
 | What | Who |
 |---|---|
 | Text `0x4800..0x7E00` (cave, nex) | PS3-Dualsense |
-| Zero tail of the text segment `0x2900AC..0x2FF940` (nothing refers to it) | `0x2E0000..0x2F0000` this project (`mcne.bin`), `0x2F0000..0x2FF940` PS3-Headset-Output; below `0x2E0000` free |
+| Zero tail of the text segment `0x2900AC..0x2FF940` (nothing refers to it) | `0x2D0000..0x2E0000` PS3-Dualsense (nex, from v3.2.0), `0x2E0000..0x2F0000` this project (`mcne.bin`), `0x2F0000..0x2FF940` PS3-Headset-Output; below `0x2D0000` free |
+| Pad type struct (TOC `-0x5B80` → copy at `0x4800`) and its five fixed-offset reads `0xBC7C8`, `0xBCDF8`, `0xBCFB4`, `0xBD400` (LED +0xB4 → +0xE4), `0xBD0E4` (port order +0xD0 → +0x100) | PS3-Dualsense |
 | `.bss` `0x3174478..` Cobra's payload_vars (code reaches +0x828) | Cobra |
 | `0x31753F0` (u64) | this project: address of `struct vmc` (menu malloc) |
 | `0x31753F8` (u64) | PS3-Headset-Output |
@@ -68,7 +69,7 @@ all three projects' PITFALLS.md: change it in all three together.
   A real change needs a new layout number that older code refuses cleanly
   (it then says "a patch this does not know").
 - Owners. Zero tail of the text segment `0x2900AC..0x2FF940` (nothing refers
-  to it; PS3-Dualsense uses none of it):
+  to it; PS3-Dualsense uses `0x2D0000..0x2E0000` since v3.2.0):
 
   | Project | Space | .bss pointer | Menu ids | Other hooks |
   |---|---|---|---|---|
