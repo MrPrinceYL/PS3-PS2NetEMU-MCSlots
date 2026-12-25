@@ -2,7 +2,7 @@
 
 [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 [![Platform](https://img.shields.io/badge/Platform-PS3_CFW_(Cobra)-orange.svg)]()
-[![Firmware](https://img.shields.io/badge/Firmware-4.84_CEX-informational.svg)]()
+[![Firmware](https://img.shields.io/badge/Firmware-4.84--4.93_CEX-informational.svg)]()
 [![Status](https://img.shields.io/badge/Status-Working_on_hardware-brightgreen.svg)]()
 [![Release](https://img.shields.io/github/v/release/MrPrinceYL/PS3-PS2NetEMU-MCSlots)](https://github.com/MrPrinceYL/PS3-PS2NetEMU-MCSlots/releases/latest)
 
@@ -14,9 +14,10 @@ The emulator already contains the menu texts and the card swap, but no menu
 entry uses them. This project adds the entry. Works with any controller.
 
 > [!CAUTION]
-> Written for and tested on **one** setup: CECH-2004B, **4.84 Rebug REX (CEX),
-> Cobra 8.1**, webMAN MOD. On any other emulator the installer stops and
-> changes nothing. Use at your own risk.
+> Tested on **one** console: CECH-2004B, **4.84 Rebug REX (CEX), Cobra 8.1**,
+> webMAN MOD. With the PS2 emulator of Evilnat 4.93 (CEX and PEX) the installer
+> was tested on a PC only, nobody has run it there yet. On any
+> other emulator the installer stops and changes nothing. Use at your own risk.
 
 ---
 
@@ -39,7 +40,8 @@ entry uses them. This project adds the entry. Works with any controller.
 
 You need:
 
-- A PS3 with **4.84 Rebug REX** (CEX), **Cobra** and **webMAN MOD**
+- A PS3 with a **Cobra** firmware from 4.84 to 4.93 (tested: 4.84 Rebug REX)
+  and **webMAN MOD**
   installed. webMAN MOD runs an FTP server, which is used to copy the files.
 - A Windows PC in the same network as the PS3, with internet access.
 - The download: `mcslots_v<version>.zip` from the
@@ -109,8 +111,8 @@ update it to its latest release and run its installer again.
 > scetool and the PS3 keys may not be redistributed, so they are not in the
 > download. The installer fetches them once from aldostools' public
 > repositories ([webMAN-MOD](https://github.com/aldostools/webMAN-MOD):
-> `scetool.exe`, `zlib1.dll`; [Mamba](https://github.com/aldostools/Mamba):
-> key files) and checks each file against a fixed hash. Sony's emulator itself
+> `scetool.exe`, `zlib1.dll`, keys; [Mamba](https://github.com/aldostools/Mamba):
+> other key files) and checks each file against a fixed hash. Sony's emulator itself
 > is never downloaded or shipped: the one on your PS3 is patched.
 
 ### Removing

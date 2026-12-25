@@ -13,8 +13,9 @@ without it the list says there are no internal memory cards.
 The installer takes the emulator from your PS3, patches it, signs it again,
 checks the result, keeps the previous file on the PS3
 (/dev_hdd0/plugins/ps2_netemu_before_mcslots.self) and puts the new one
-back. Nothing else on the PS3 is changed. Supported: 4.84 Rebug REX (CEX)
-with Cobra. On any other firmware it stops without changing anything.
+back. Nothing else on the PS3 is changed. Supported: Cobra firmwares from
+4.84 to 4.93 CEX (tested on a PS3: 4.84 Rebug REX; on a PC: the emulator of
+Evilnat 4.93). On any other firmware it stops without changing anything.
 
 
 REQUIREMENTS
@@ -27,7 +28,7 @@ REQUIREMENTS
 Not included, downloaded automatically on the first run: scetool and the
 PS3 keys, needed to sign the emulator but not redistributable. They come
 from aldostools' public repositories (webMAN-MOD: scetool.exe, zlib1.dll;
-Mamba: the key files), each checked against a fixed hash. Sony's emulator
+webMAN-MOD and Mamba: the key files), each checked against a fixed hash. Sony's emulator
 itself is never downloaded or shipped: the one on your PS3 is patched.
 
 
